@@ -8,6 +8,7 @@ use crate::effects::{Effects, Frame, follows_music, Palette, Ripples, CUSTOM, LE
 use crate::extras::{self, Quiet};
 use crate::keyboard::Keyboard;
 use crate::night;
+use crate::pace::{self, Pace};
 use crate::screen::Screen;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering::Relaxed};
 use std::sync::{Mutex, MutexGuard};
@@ -18,6 +19,8 @@ use windows::Win32::System::SystemInformation::{GetLocalTime, GetTickCount};
 use windows::Win32::System::Threading::{GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_HIGHEST};
 
 pub const MAX_DELAY: u32 = 800;
+/// About as long as sending a frame takes, so skipped frames keep the same rhythm.
+const SKIPPED: Duration = Duration::from_millis(45);
 
 pub const STARTING: u32 = 0;
 pub const RUNNING: u32 = 1;
@@ -220,6 +223,7 @@ fn play(shared: &Shared, keyboard: &mut Keyboard, sound: &mut Loopback) {
     let (mut analyser, mut effects) = (Analyser::new(sound.rate), Effects::new(seed));
     let mut ripples = Ripples::default();
     let mut quiet = Quiet::default();
+    let mut pace = Pace::new();
     let (mut screen, mut screen_tried): (Option<Screen>, Option<Instant>) = (None, None);
     let (mut ctrl_held, mut volume, mut volume_shown) = (0.0, sound.volume(), 0.0);
     let (mut previous, mut counted, mut frames) = (Instant::now(), Instant::now(), 0);
@@ -300,12 +304,16 @@ fn play(shared: &Shared, keyboard: &mut Keyboard, sound: &mut Loopback) {
         // The preview stays bright, or it would be hard to see at night.
         shared.show(frame);
         bright = night::fade(bright, shared.level() as f64 / 100.0, dt);
-        if keyboard.send(&night::dim(frame, bright)).is_err() {
+        let frame = night::dim(frame, bright);
+        if !pace.send(&frame, pace::held(), Instant::now()) {
+            std::thread::sleep(SKIPPED);
+        } else if keyboard.send(&frame).is_err() {
             return;
+        } else {
+            shared.frames.fetch_add(1, Relaxed);
+            frames += 1;
         }
-        shared.frames.fetch_add(1, Relaxed);
         shared.beats.fetch_add(beat as u32, Relaxed);
-        frames += 1;
         let elapsed = counted.elapsed().as_secs_f64();
         if elapsed >= 1.0 {
             shared.fps.store((frames as f64 / elapsed).round() as u32, Relaxed);

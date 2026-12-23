@@ -320,7 +320,9 @@ fn header() -> (String, String, bool) {
                 _ if SHARED.is_night() => ". Dimmed for the night",
                 _ => "",
             };
-            (NAMES[effect].into(), format!("{doing} ({fps} fps){night}"), true)
+            // Low while the lights are still or waiting for typing, which would look like a fault.
+            let fps = if fps < 10 { String::new() } else { format!(" ({fps} fps)") };
+            (NAMES[effect].into(), format!("{doing}{fps}{night}"), true)
         }
         _ => say("Starting", "Connecting to your keyboard.", true),
     }

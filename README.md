@@ -34,8 +34,12 @@ Closing the window leaves the lights running. Click the coloured-bars icon near 
 or right-click it for a quick menu. **Quit app** stops the app;
 the **Lights** switch only turns the lights off.
 
+**Typing comes first.** The keyboard handles keys and lights with the same small chip, so the lights hold still while
+you type and carry on 0.4 seconds after the last key. While a key is held down, as in games, they move more slowly.
+To do this the app checks which keys are down, compares that with its previous check, and keeps nothing else.
+
 Modes 1 to 7 follow the music. Mode 8, **Typing**, ignores it and sends a ring of light from each key you press.
-Presses are only turned into light positions: nothing typed is stored or sent. Windows reports keys to the app
+Presses are only turned into light positions: nothing typed is stored or sent. Windows reports each press to the app
 only while mode 8 is chosen or **Ripples when quiet** is on.
 
 Mode 9, **Screen glow**, gives each key the colour of the matching part of the main screen. The graphics card shrinks
@@ -45,7 +49,7 @@ other modes. Protected video, such as some streaming services, shows up black.
 **Extras**, each with its own switch:
 
 - **Ripples when quiet:** after 5 seconds without sound, typing makes ripples. The music mode returns with the music.
-- **Shortcut keys:** hold Ctrl to light up the common shortcuts; the window names them. The list is `SHORTCUTS` in `src/extras.rs`. This only checks whether Ctrl and Alt are down.
+- **Shortcut keys:** hold Ctrl to light up the common shortcuts; the window names them. The list is `SHORTCUTS` in `src/extras.rs`. It appears only while Ctrl is held.
 - **Volume bar:** the number row shows the Windows volume for a moment when it changes.
 - **Claude progress:** the top row shows what Claude Code is doing. See below.
 - **App alerts:** when an app blinks on the taskbar, the keyboard flashes blue twice and the bottom row keeps glowing until you open that app.
@@ -129,6 +133,7 @@ Test on the keyboard without the tray (seconds, then mode 1-9):
 | `src/extras.rs` | Ripples when quiet, shortcut keys, volume bar, timer |
 | `src/claude.rs` | Claude progress lights |
 | `src/alerts.rs` | App alerts |
+| `src/pace.rs` | Makes the lights wait while you type |
 | `src/night.rs` | Brightness and night mode |
 | `src/screen.rs` | Screen colours for Screen glow |
 | `src/typing.rs` | Key presses for the typing ripples |

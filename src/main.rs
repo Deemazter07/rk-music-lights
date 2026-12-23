@@ -17,6 +17,7 @@ mod extras;
 mod keyboard;
 mod layout;
 mod night;
+mod pace;
 mod rkapp;
 mod screen;
 mod settings;

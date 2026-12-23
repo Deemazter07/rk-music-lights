@@ -11,6 +11,7 @@ First public release.
 - Claude Code progress on the top row
 - App alerts on the bottom row
 - Brightness and night mode
+- Lights wait while you type, so they do not cause missed or repeating keys
 - Runs from the tray and can start with Windows
 
 Known limits:

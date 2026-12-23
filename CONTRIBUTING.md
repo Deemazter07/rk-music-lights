@@ -24,6 +24,7 @@ The README lists what each source file does and how to add a mode.
 ## Things to keep
 
 - Keep the 2 ms pause between USB packets. The keyboard freezes without it.
+- Keep `src/pace.rs` in charge of sending. Lights sent while typing can cause missed or repeating keys.
 - Never store or send key presses, screen contents or messages.
 - Use the `windows` crate already in the project before adding another dependency.
 
